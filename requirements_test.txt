@@ -1,6 +1,7 @@
-# Test dependencies. foxdali comes from ../foxtron-dali-lib (locally) or its repository (CI)
-# until it is on PyPI.
+# Test dependencies.
 pytest-homeassistant-custom-component==0.13.375
+# Newer habluetooth removes util.recover_adapter expected by pytest-homeassistant-custom-component 0.13.375.
+habluetooth==7.1.3
 pyyaml>=6
 # The usb component's requirements. serialx comes with it in HA (its version differs between
 # HA releases), so the manifest does not list it.
