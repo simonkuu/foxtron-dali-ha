@@ -1,0 +1,28 @@
+blueprint:
+  name: DALI button action
+  description: Run any HA action (TV, Matter devices, scripts) when a DALI wall button fires an event.
+  domain: automation
+  input:
+    button:
+      name: Button
+      selector: {entity: {integration: foxtron_dali, domain: event}}
+    event_types:
+      name: Events
+      default: [short_press]
+      selector:
+        select:
+          multiple: true
+          options: [short_press, double_press, long_press_start, long_press_repeat, long_press_stop, button_pressed, button_released]
+    actions:
+      name: Actions
+      selector: {action: {}}
+mode: queued
+variables:
+  event_types: !input event_types
+triggers:
+  - trigger: state
+    entity_id: !input button
+    not_from: [unavailable, unknown]
+conditions:
+  - "{{ trigger.to_state.attributes.event_type in event_types }}"
+actions: !input actions

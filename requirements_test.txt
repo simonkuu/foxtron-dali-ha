@@ -1,0 +1,8 @@
+# Test dependencies. foxdali comes from ../foxtron-dali-lib (locally) or its repository (CI)
+# until it is on PyPI.
+pytest-homeassistant-custom-component==0.13.375
+pyyaml>=6
+# The usb component's requirements. serialx comes with it in HA (its version differs between
+# HA releases), so the manifest does not list it.
+aiousbwatcher==1.1.2
+serialx==1.11.0

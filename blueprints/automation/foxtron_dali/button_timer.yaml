@@ -1,0 +1,62 @@
+blueprint:
+  name: DALI button countdown
+  description: >
+    A wall-button event starts a timer (and optionally runs actions); when the timer runs out,
+    the end actions run, for example a ventilation boost that switches back after 10 minutes.
+    The timer helper should have "restore" on.
+  domain: automation
+  input:
+    button:
+      name: Button
+      selector: {entity: {integration: foxtron_dali, domain: event}}
+    event_types:
+      name: Events
+      default: [short_press]
+      selector:
+        select:
+          multiple: true
+          options: [short_press, double_press, long_press_start, long_press_stop, button_pressed, button_released]
+    timer:
+      name: Timer helper
+      selector: {entity: {domain: timer}}
+    duration:
+      name: Countdown
+      default: 600
+      selector: {number: {min: 1, max: 86400, unit_of_measurement: s}}
+    start_actions:
+      name: Actions on the press (optional)
+      default: []
+      selector: {action: {}}
+    end_actions:
+      name: Actions when the timer runs out
+      selector: {action: {}}
+mode: queued
+variables:
+  event_types: !input event_types
+triggers:
+  - trigger: state
+    entity_id: !input button
+    not_from: [unavailable, unknown]
+    id: press
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: !input timer
+    id: finished
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: press
+          - "{{ trigger.to_state.attributes.event_type in event_types }}"
+        sequence:
+          - action: timer.start
+            target: {entity_id: !input timer}
+            data:
+              duration: !input duration
+          - choose: []
+            default: !input start_actions
+      - conditions:
+          - condition: trigger
+            id: finished
+        sequence: !input end_actions

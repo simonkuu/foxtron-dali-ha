@@ -1,0 +1,26 @@
+{
+  "domain": "foxtron_dali",
+  "name": "Foxtron DALI",
+  "codeowners": [
+    "@simonkuu"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "network",
+    "usb"
+  ],
+  "dhcp": [
+    {
+      "macaddress": "0003F4*"
+    }
+  ],
+  "documentation": "https://github.com/simonkuu/foxtron-dali-ha",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/simonkuu/foxtron-dali-ha/issues",
+  "requirements": [
+    "foxdali==0.1.0",
+    "python-dali==0.16"
+  ],
+  "version": "0.1.0"
+}

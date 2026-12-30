@@ -1,0 +1,1065 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Foxtron DALI",
+        "description": "How is the converter connected?",
+        "menu_options": {
+          "network": "Network (DALI2net, DALInet)",
+          "serial": "USB or serial port (DALIusb, DALI232)"
+        }
+      },
+      "network": {
+        "title": "Foxtron DALI",
+        "description": "These converters answered on the local network. Pick one, or enter an address yourself. A converter that is already set up but answered from a new address is listed with its entry's name; picking it saves the new address.",
+        "data": {
+          "converter": "Converter"
+        }
+      },
+      "manual": {
+        "title": "Foxtron DALI",
+        "description": "The converter's address and one TCP port per bus (DALI2net: 23 and 24; 0 = not used). With the foxdali gateway add-on, use 127.0.0.1. Connecting straight to the converter displaces any other client, such as FOXsoft. Setup scans the buses once, which takes about a minute.",
+        "data": {
+          "host": "Host",
+          "b0_port": "Bus b0 port (0 = none)",
+          "b1_port": "Bus b1 port (0 = none)",
+          "scan_devices": "Scan control devices (buttons, sensors)"
+        }
+      },
+      "serial": {
+        "title": "Foxtron DALI",
+        "description": "The serial port of a DALIusb or DALI232 (19200 baud, 8E1). A DALI232 is powered from the adapter's DTR line. One bus; setup scans it once, which takes about a minute.",
+        "data": {
+          "device": "Serial port",
+          "scan_devices": "Scan control devices (buttons, sensors)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to a bus port.",
+      "no_buses": "Give at least one bus port.",
+      "no_converter": "No Foxtron converter answered on this port."
+    },
+    "abort": {
+      "already_configured": "This converter is already configured.",
+      "host_updated": "The converter's new address is saved in its existing entry.",
+      "gateway_in_use": "This installation goes through the foxdali gateway. Add another converter from the menu (Add integration), so nothing connects to a converter behind the gateway directly.",
+      "not_foxtron": "This device is not a Foxtron converter."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "commission": "New devices (addressing)",
+          "groups": "Groups",
+          "scenes": "Scenes",
+          "buttons_sensors": "Buttons and sensors",
+          "touch": "DALItouch panels",
+          "settings": "Settings",
+          "forwarding": "Forwarding rules",
+          "blinds": "Blinds"
+        }
+      },
+      "settings": {
+        "data": {
+          "sweep_period": "Re-read every light within (seconds)"
+        }
+      },
+      "forwarding": {
+        "title": "Forwarding",
+        "description": "Commands seen on a source bus are repeated on a target bus (FOXsoft forwrules). Turn FOXsoft's own forwarding off before enabling this, or every command is forwarded twice. {error}",
+        "data": {
+          "forwarding_enabled": "Forwarding on",
+          "rules": "Rules (YAML)"
+        }
+      },
+      "blinds": {
+        "title": "Blinds",
+        "description": "Blind motor relays as covers with a position worked out from the run time. One entry per blind: name, bus, address (the relay's short address), up_time and down_time (seconds for a full run). {error}",
+        "data": {
+          "blinds": "Blinds (YAML)"
+        }
+      },
+      "commission": {
+        "title": "New devices",
+        "description": "Searches the bus for units without a short address and gives each one a free address. Units that have an address are not touched. Control gear: lights and relays. Control devices: buttons and sensors; their search uses 24-bit frames, which the firmware of some dimmers misreads (lights switch on by themselves), so search for them only when there are new ones.",
+        "data": {
+          "bus": "Bus",
+          "kind": "Search for"
+        }
+      },
+      "commission_done": {
+        "title": "Search finished",
+        "description": "New addresses: {found}\nNot verified: {unverified}\nFound, but no free address left: {left}\n\nSubmit to reload the integration with the new devices. Then identify each one (its Identify button), name it and set its area on its device page."
+      },
+      "groups": {
+        "title": "Groups",
+        "description": "Pick the bus.",
+        "data": {
+          "bus": "Bus"
+        }
+      },
+      "group_pick": {
+        "title": "Groups on {bus}",
+        "description": "Pick the group to change. Its members are in brackets.",
+        "data": {
+          "group": "Group"
+        }
+      },
+      "group_members": {
+        "title": "Group G{group} on {bus}",
+        "description": "The lights and relays in the group. The group is written into each unit, so wall buttons and sensors that send to the group reach them without Home Assistant. Check first that nothing uses this group for something else. {error}",
+        "data": {
+          "members": "Members"
+        }
+      },
+      "scenes": {
+        "title": "Scenes",
+        "description": "Pick the bus.",
+        "data": {
+          "bus": "Bus"
+        }
+      },
+      "scene_pick": {
+        "title": "Scenes on {bus}",
+        "description": "Pick the scene (0-15). Its name and the number of lights in it are shown with it.",
+        "data": {
+          "scene": "Scene"
+        }
+      },
+      "scene_edit": {
+        "title": "Scene {scene} on {bus}",
+        "description": "Store: first set the chosen lights in Home Assistant the way the scene should look; each chosen light then stores its current level (and colour) as scene {scene}. Remove: the chosen lights leave the scene. Lights that are not chosen stay as they are. With a name, the scene gets a scene entity in Home Assistant. {error}",
+        "data": {
+          "lights": "Lights",
+          "action": "Action",
+          "name": "Name (optional)"
+        }
+      },
+      "buttons_sensors": {
+        "title": "Buttons and sensors",
+        "description": "Pick the bus.",
+        "data": {
+          "bus": "Bus"
+        }
+      },
+      "device_pick": {
+        "title": "Buttons and sensors on {bus}",
+        "description": "Pick a push-button unit (DALI4sw) or motion sensor (DALImiw / DALImiwe) to configure.",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "button_input": {
+        "title": "{device} on {bus}",
+        "description": "Pick an input. Submitting reads its current configuration live from the bus (about 7 s). {error}",
+        "data": {
+          "instance": "Input"
+        }
+      },
+      "button_edit": {
+        "title": "{device} IN{input} on {bus}",
+        "description": "Current ({custom_note}): {current}\n\nPresets use fade byte 0 (lights keep their own fade). Keeping event reporting on lets Home Assistant see presses too.",
+        "data": {
+          "preset": "Local behaviour",
+          "target": "Target (light, group or broadcast)",
+          "scene": "Scene (0-15, for Recall scene)",
+          "report_events": "Report presses to Home Assistant"
+        }
+      },
+      "button_confirm": {
+        "title": "Write {device} IN{input}",
+        "description": "{warning}\n\nNew local behaviour:\n{preview}\n\nReport presses to Home Assistant: {report}\n{error}",
+        "data": {
+          "confirm_overwrite": "Overwrite the custom configuration on this input"
+        }
+      },
+      "motion_edit": {
+        "title": "{device} on {bus}",
+        "description": "Local DALI2+ motion control stored in the sensor's memory bank (works without Home Assistant). Scene responses and fade times are kept as they are. {error}",
+        "data": {
+          "mode": "Motion control",
+          "luminaire_group": "Luminaire group",
+          "presence_level": "Presence level (0-254)",
+          "absence_level": "Absence level (0-254)",
+          "presence_time": "Presence time (5-3600 s)",
+          "absence_mode": "Absence behaviour",
+          "absence_time": "Absence time (5-3600 s, when timed)",
+          "dead_time": "Dead time after manual off (s)",
+          "dead_time_infinite": "Dead time infinite (stay off until next manual/scene)",
+          "sensitivity": "Radar sensitivity (%)",
+          "led": "Indicator LED",
+          "report_events": "Report motion to Home Assistant"
+        }
+      },
+      "touch": {
+        "title": "DALItouch panels",
+        "description": "Find panels on the bus, edit screens and controls, or add a panel control backed by any Home Assistant entity.",
+        "menu_options": {
+          "touch_find": "Find DALItouch panels",
+          "touch_edit": "Edit screens and controls",
+          "touch_entity": "Add control for a Home Assistant entity",
+          "touch_bindings": "Remove a Home Assistant entity control"
+        }
+      },
+      "touch_find": {
+        "title": "Find DALItouch panels",
+        "description": "Pick the bus to probe for panels (addresses 0-15).",
+        "data": {
+          "bus": "Bus"
+        }
+      },
+      "touch_find_done": {
+        "title": "Panel search finished",
+        "description": "Responding panels: {found}\n\nSubmit to close; newly found panels appear as devices after the reload."
+      },
+      "touch_edit": {
+        "title": "Edit DALItouch panel",
+        "description": "Pick the panel to read live before editing (about 20 s; buttons are quiet while reading). {error}",
+        "data": {
+          "bus": "Bus",
+          "panel": "Panel address (0-15)"
+        }
+      },
+      "touch_screens": {
+        "title": "{name} ({bus} DT{panel})",
+        "description": "Pending changes: {changes}. Pick a screen to edit, add a screen (up to 4), or write the changes to the panel.",
+        "data": {
+          "screen": "Screen or action"
+        }
+      },
+      "touch_screen_edit": {
+        "title": "Screen {screen}",
+        "description": "Controls: {controls}\n{error}",
+        "data": {
+          "name": "Screen name",
+          "columns": "Columns (1-4)",
+          "icon": "Screen icon (0-255)",
+          "action": "Next"
+        }
+      },
+      "touch_control_pick": {
+        "title": "Controls on {screen}",
+        "description": "Pick a control to edit or delete.",
+        "data": {
+          "control": "Control"
+        }
+      },
+      "touch_control_edit": {
+        "title": "Control on {screen}",
+        "description": "Target format: A0-A63, G0-G15 or BC. Position and size 0 = automatic layout. {error}",
+        "data": {
+          "name": "Label (max 27 UTF-8 bytes)",
+          "function": "Function",
+          "target": "Target",
+          "scene": "Scene (0-15)",
+          "value": "Value (0-254)",
+          "fade": "Fade time",
+          "row": "Row (0 = auto)",
+          "col": "Column (0 = auto)",
+          "rows": "Height in rows (0 = auto)",
+          "cols": "Width in columns (0 = auto)",
+          "icon": "Icon (255 = none)",
+          "delete": "Delete this control"
+        }
+      },
+      "touch_confirm": {
+        "title": "Write DALItouch {bus} DT{panel}",
+        "description": "A backup of the current panel configuration is saved under /config/foxtron_dali/ first, then every block is written and read back.\n\nChanges:\n{changes}\n{error}"
+      },
+      "touch_entity": {
+        "title": "Add control for a Home Assistant entity",
+        "description": "Pick the DALItouch panel to read live before adding the control. {error}",
+        "data": {
+          "bus": "Bus",
+          "panel": "Panel address (0-15)"
+        }
+      },
+      "touch_entity_config": {
+        "title": "Control for an HA entity ({bus} DT{panel})",
+        "description": "The control sends to an empty DALI short address on {bus}; this integration drives the chosen entity and sends its state back to the panel on the DALI dimming curve. {error}",
+        "data": {
+          "screen": "Screen",
+          "entity_id": "Home Assistant entity",
+          "kind": "Control type",
+          "name": "Label on panel (optional, defaults to entity name)",
+          "address": "Empty virtual DALI address (0-63)",
+          "icon": "Icon (255 = none)",
+          "min_value": "Minimum value (optional, for slider range)",
+          "max_value": "Maximum value (optional, for slider range)"
+        }
+      },
+      "touch_entity_confirm": {
+        "title": "Confirm HA entity control",
+        "description": "Panel: {bus} DT{panel}, screen {screen}\nLabel: {name}\nType: {kind} via {address}\nEntity: {entity_id}\n\nSubmit backs up the panel, writes the new control and activates live two-way sync.\n{error}"
+      },
+      "touch_bindings": {
+        "title": "Remove HA entity control",
+        "description": "Pick a binding to remove. You can also remove the control from the panel itself. {error}",
+        "data": {
+          "binding": "Binding",
+          "remove_from_panel": "Also delete the control from the DALItouch panel"
+        }
+      }
+    },
+    "error": {
+      "invalid_rules": "Invalid rules.",
+      "invalid_blinds": "Invalid blinds list.",
+      "write_failed": "Writing to the device failed.",
+      "read_failed": "Reading from the device failed.",
+      "not_dali4sw": "This input has no Foxtron DALI4sw memory bank.",
+      "target_required": "Pick a target for this preset.",
+      "confirm_required": "Confirm overwriting the custom configuration first.",
+      "name_too_long": "Name is longer than 27 bytes in UTF-8.",
+      "invalid_target": "Use A0-A63, G0-G15 or BC.",
+      "address_in_use": "A real light or relay already uses this short address."
+    },
+    "progress": {
+      "commission": "Searching the bus and giving addresses. This takes about 10 seconds for each unit found.",
+      "touch_find": "Probing DALItouch panels (0-15) and reading responding panels…"
+    },
+    "abort": {
+      "commission_failed": "The search stopped: {error}",
+      "no_control_devices": "No push-button or motion-sensor control devices were found on this bus.",
+      "read_failed": "Reading failed: {error}",
+      "not_motion_sensor": "This device has no Foxtron occupancy motion-control bank.",
+      "touch_failed": "DALItouch operation failed: {error}",
+      "touch_screens_full": "Every screen on this panel already has the maximum of 8 controls.",
+      "no_free_address": "No free DALI short address is left on this bus.",
+      "no_touch_bindings": "There are no Home Assistant entity controls configured."
+    }
+  },
+  "services": {
+    "recall_scene": {
+      "name": "Recall DALI scene",
+      "description": "Send GO TO SCENE to a light, group or broadcast.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, e.g. b0."
+        },
+        "target": {
+          "name": "Target",
+          "description": "A0-A63, G0-G15 or broadcast."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Scene number 0-15."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Send DALI frame",
+      "description": "Send a raw forward frame; queries return their answer.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, e.g. b0."
+        },
+        "frame": {
+          "name": "Frame",
+          "description": "Frame value, e.g. 0x07A0 (A3 QUERY ACTUAL LEVEL)."
+        },
+        "bits": {
+          "name": "Bits",
+          "description": "16 for control gear, 24 for control devices."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "preset_colour": {
+      "name": "Preset colour",
+      "description": "Set a colour light's colour without switching it on or changing its level. An off light uses the colour at its next switch-on.",
+      "fields": {
+        "rgbw_color": {
+          "name": "RGBW colour",
+          "description": "Red, green, blue, white (0-255)."
+        },
+        "rgb_color": {
+          "name": "RGB colour",
+          "description": "Red, green, blue (0-255)."
+        },
+        "color_temp_kelvin": {
+          "name": "Colour temperature",
+          "description": "In kelvin."
+        }
+      }
+    },
+    "rescan": {
+      "name": "Rescan buses",
+      "description": "Scan the buses again and reload the entities.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "gear_command": {
+      "name": "Send DALI command",
+      "description": "Send a standard command to a light, group or broadcast.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, e.g. b0."
+        },
+        "target": {
+          "name": "Target",
+          "description": "A0-A63, G0-G15 or broadcast."
+        },
+        "command": {
+          "name": "Command",
+          "description": "off, up, down, step_up, step_down, recall_max_level, recall_min_level, step_down_and_off, on_and_step_up, go_to_last_active_level or dapc."
+        },
+        "level": {
+          "name": "Level",
+          "description": "Arc level for dapc (0-254)."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "export_rules": {
+      "name": "Export forwarding rules",
+      "description": "Return the forwarding rules as YAML.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "import_rules": {
+      "name": "Import forwarding rules",
+      "description": "Replace the forwarding rules with YAML (the export format).",
+      "fields": {
+        "rules": {
+          "name": "Rules",
+          "description": "YAML text."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "read_inputs": {
+      "name": "Read push-button settings",
+      "description": "Read what each push-button input does by itself (DALI4sw memory banks) and which events it reports. Takes 7-10 seconds per input.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Only this bus, e.g. b0."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Only this control device (short address)."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "change_address": {
+      "name": "Change a short address",
+      "description": "Move one unit to another short address; the new one must be free. Its entities and device in Home Assistant follow it, and the integration reloads. Wall buttons, sensors and panels that send to the old address must be changed separately.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "For example b0."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "Control gear or control device."
+        },
+        "from": {
+          "name": "From",
+          "description": "The current short address."
+        },
+        "to": {
+          "name": "To",
+          "description": "The new short address; it must be free."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "export_config": {
+      "name": "Export configuration",
+      "description": "Write a backup of each bus (or one) to /config/foxtron_dali/: settings, groups, scenes, memory banks, DALItouch. Reading only. Each memory location is one query (about 0.1 s through a network gateway), so a push-button unit takes 1-2 minutes and a bus with ten of them half an hour.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Only this bus, for example b0."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "touch_find": {
+      "name": "Find DALItouch panels",
+      "description": "Probe a bus (or all buses) for DALItouch panels (addresses 0-15) and read responding panels.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Only this bus, for example b1."
+        },
+        "max_panel": {
+          "name": "Highest panel address",
+          "description": "Probe panel addresses 0 up to this number (default 15)."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "touch_read": {
+      "name": "Read DALItouch panel",
+      "description": "Read a DALItouch panel's screens and controls live from the bus (about 20 s; buttons are quiet while reading).",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Panel address 0-15 (default 0)."
+        },
+        "save": {
+          "name": "Save JSON to /config/foxtron_dali/",
+          "description": "Also write the configuration to a timestamped JSON file."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "touch_write": {
+      "name": "Write DALItouch panel",
+      "description": "Dry-run (default) or write a DALItouch configuration. Always backs up the current panel configuration to /config/foxtron_dali/ first and returns the diff.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Panel address 0-15 (default 0)."
+        },
+        "config": {
+          "name": "Configuration",
+          "description": "Configuration dict from touch_read, edited."
+        },
+        "apply": {
+          "name": "Apply (write to panel)",
+          "description": "Leave off for a dry run (backup and diff only); turn on to write and read back."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "commission": {
+      "name": "Address new devices",
+      "description": "Search a bus for unaddressed units and give each a free short address. Units that already have an address are not touched.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b0."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "Control gear (lights/relays) or control devices (buttons/sensors; uses 24-bit frames)."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "set_group": {
+      "name": "Set DALI group members",
+      "description": "Write exact membership of DALI group 0-15 into each affected light or relay.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b0."
+        },
+        "group": {
+          "name": "Group",
+          "description": "Group number 0-15."
+        },
+        "members": {
+          "name": "Members",
+          "description": "List of short addresses (0-63)."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "store_scene": {
+      "name": "Store or remove DALI scene",
+      "description": "Store the chosen lights' current level and colour in DALI scene 0-15, or remove them from the scene.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b0."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Scene number 0-15."
+        },
+        "lights": {
+          "name": "Lights",
+          "description": "List of short addresses (0-63)."
+        },
+        "action": {
+          "name": "Action",
+          "description": "Store the current state or remove from the scene."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional HA scene entity name."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "set_button_preset": {
+      "name": "Set DALI4sw button preset",
+      "description": "Write a local preset (fade byte 0) and event reporting to a DALI4sw input. Refuses to overwrite a custom configuration unless confirm_overwrite is true.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b0."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Control device short address 0-63."
+        },
+        "instance": {
+          "name": "Input",
+          "description": "Input number 0-3."
+        },
+        "preset": {
+          "name": "Preset",
+          "description": "none, toggle, dim, dim_up, dim_down, on, off, or scene."
+        },
+        "target": {
+          "name": "Target",
+          "description": "A0-A63, G0-G15 or broadcast."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Scene number 0-15 (when preset is scene)."
+        },
+        "report_events": {
+          "name": "Report presses to HA",
+          "description": "Enable push-button event reporting to Home Assistant."
+        },
+        "confirm_overwrite": {
+          "name": "Confirm overwrite",
+          "description": "Required when overwriting a custom configuration."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "set_motion": {
+      "name": "Set DALImiw motion control",
+      "description": "Update local DALI2+ motion-control settings on a DALImiw or DALImiwe sensor. Only supplied fields are changed.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b1."
+        },
+        "device": {
+          "name": "Device",
+          "description": "Sensor short address 0-63."
+        },
+        "instance": {
+          "name": "Instance",
+          "description": "Occupancy instance number (default 0)."
+        },
+        "mode": {
+          "name": "Motion control",
+          "description": "disabled, enabled, or only_off."
+        },
+        "luminaire_group": {
+          "name": "Luminaire group",
+          "description": "none or G0-G15."
+        },
+        "presence_level": {
+          "name": "Presence level",
+          "description": "DALI arc level 0-254."
+        },
+        "absence_level": {
+          "name": "Absence level",
+          "description": "DALI arc level 0-254."
+        },
+        "presence_time": {
+          "name": "Presence time",
+          "description": "Seconds (5-3600)."
+        },
+        "absence_mode": {
+          "name": "Absence behaviour",
+          "description": "timed, absence_off, or never_off."
+        },
+        "absence_time": {
+          "name": "Absence time",
+          "description": "Seconds (5-3600) when timed."
+        },
+        "dead_time": {
+          "name": "Dead time",
+          "description": "Manual-off dead time in seconds (0-64800)."
+        },
+        "dead_time_infinite": {
+          "name": "Infinite dead time",
+          "description": "Set manual-off dead time to infinite."
+        },
+        "sensitivity": {
+          "name": "Sensitivity",
+          "description": "Radar sensitivity 0-100 % (DALImiw only)."
+        },
+        "led": {
+          "name": "Indicator LED",
+          "description": "auto, off, or on."
+        },
+        "report_events": {
+          "name": "Report motion to HA",
+          "description": "Enable or disable occupancy event reporting."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "add_touch_entity": {
+      "name": "Add DALItouch control for HA entity",
+      "description": "Dry-run (default) or add a DALItouch control bound to any HA entity on a free virtual address with live two-way feedback.",
+      "fields": {
+        "bus": {
+          "name": "Bus",
+          "description": "Bus name, for example b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Panel address 0-15 (default 0)."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Zero-based screen index 0-3."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "Home Assistant entity to control."
+        },
+        "kind": {
+          "name": "Control type",
+          "description": "auto, toggle, slider, or button."
+        },
+        "name": {
+          "name": "Label",
+          "description": "Label on the panel (optional, defaults to entity name)."
+        },
+        "address": {
+          "name": "Virtual address",
+          "description": "Empty DALI short address 0-63 (auto-picked if omitted)."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Panel icon index 0-255 (255 = none)."
+        },
+        "min_value": {
+          "name": "Minimum value",
+          "description": "Optional slider minimum."
+        },
+        "max_value": {
+          "name": "Maximum value",
+          "description": "Optional slider maximum."
+        },
+        "apply": {
+          "name": "Apply (write to panel)",
+          "description": "Leave off for dry run; turn on to write the panel and activate sync."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    },
+    "remove_touch_binding": {
+      "name": "Remove DALItouch HA entity control",
+      "description": "Remove an active DALItouch <-> HA entity binding, and optionally delete the control from the panel.",
+      "fields": {
+        "binding_id": {
+          "name": "Binding ID",
+          "description": "For example b1_DT0_A63."
+        },
+        "remove_from_panel": {
+          "name": "Remove from panel",
+          "description": "Also delete the control from the DALItouch panel."
+        },
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "Only needed with several entries."
+        }
+      }
+    }
+  },
+  "selector": {
+    "converter": {
+      "options": {
+        "manual": "Enter an address"
+      }
+    },
+    "kind": {
+      "options": {
+        "gear": "Control gear (lights, relays)",
+        "device": "Control devices (buttons, sensors)"
+      }
+    },
+    "scene_action": {
+      "options": {
+        "store": "Store the current state",
+        "remove": "Remove from the scene"
+      }
+    },
+    "dali4sw_preset": {
+      "options": {
+        "none": "No local action (HA only / unused)",
+        "toggle": "Toggle on/off (lighting based)",
+        "dim": "Single-button toggle and dim (lighting based)",
+        "dim_up": "Dim up (short on, long brighter)",
+        "dim_down": "Dim down (short off, long darker)",
+        "on": "Switch on (recall max)",
+        "off": "Switch off",
+        "scene": "Recall scene"
+      }
+    },
+    "motion_mode": {
+      "options": {
+        "disabled": "Disabled (HA only)",
+        "enabled": "Enabled (switch on and off)",
+        "only_off": "Enabled (switch off only)"
+      }
+    },
+    "absence_mode": {
+      "options": {
+        "timed": "Timed absence level, then off",
+        "absence_off": "Switch off straight after presence",
+        "never_off": "Stay at absence level (never off)"
+      }
+    },
+    "motion_led": {
+      "options": {
+        "auto": "Auto",
+        "off": "Always off",
+        "on": "Always on"
+      }
+    },
+    "touch_screen_action": {
+      "options": {
+        "add": "Add a new screen",
+        "write": "Review changes and write to panel"
+      }
+    },
+    "touch_screen_next": {
+      "options": {
+        "back": "Save screen and go back to screens",
+        "add_control": "Add a control to this screen",
+        "edit_control": "Edit or delete a control",
+        "delete_screen": "Delete this screen",
+        "write": "Review changes and write to panel"
+      }
+    },
+    "touch_entity_kind": {
+      "options": {
+        "auto": "Automatic (from entity type)",
+        "toggle": "Toggle on/off (with feedback)",
+        "slider": "Dimming slider (with feedback)",
+        "button": "Push-button (trigger)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Motion"
+      },
+      "motion_instance": {
+        "name": "Motion {instance}"
+      },
+      "bus_power": {
+        "name": "Bus power",
+        "state_attributes": {
+          "power_state": {
+            "name": "Power state",
+            "state": {
+              "ok": "OK",
+              "lost": "No voltage or short circuit",
+              "mains": "Mains voltage on the bus",
+              "bad_supply": "Unsuitable bus supply"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "read_inputs": {
+        "name": "Read input settings"
+      },
+      "read_motion": {
+        "name": "Read motion settings"
+      },
+      "touch_read": {
+        "name": "Read panel configuration"
+      },
+      "export_config": {
+        "name": "Export configuration"
+      }
+    },
+    "event": {
+      "input": {
+        "name": "IN{input}",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "short_press": "Short press",
+              "double_press": "Double press",
+              "long_press_start": "Long press start",
+              "long_press_repeat": "Long press repeat",
+              "long_press_stop": "Long press stop",
+              "button_pressed": "Pressed",
+              "button_released": "Released",
+              "button_stuck": "Stuck",
+              "button_free": "Free again"
+            }
+          }
+        }
+      }
+    },
+    "light": {
+      "group": {
+        "name": "G{group}"
+      }
+    },
+    "sensor": {
+      "value": {
+        "name": "Value {instance}"
+      },
+      "input_function": {
+        "name": "IN{input} function",
+        "state": {
+          "local": "Acts by itself",
+          "controller": "Needs a controller",
+          "unused": "Does nothing",
+          "other_device": "Not a DALI4sw input"
+        }
+      },
+      "motion_config": {
+        "name": "Motion control",
+        "state": {
+          "enabled": "Enabled",
+          "only_off": "Switch off only",
+          "disabled": "Disabled",
+          "other_device": "Not a Foxtron sensor"
+        }
+      },
+      "touch_info": {
+        "name": "Controls"
+      }
+    },
+    "switch": {
+      "forwarding": {
+        "name": "Forwarding"
+      },
+      "event_reporting": {
+        "name": "IN{input} reports presses"
+      }
+    },
+    "select": {
+      "relay_mode": {
+        "name": "Relay mode",
+        "state": {
+          "standard": "Standard",
+          "blinds": "Blinds"
+        }
+      },
+      "motion_mode": {
+        "name": "Motion control",
+        "state": {
+          "disabled": "Disabled",
+          "enabled": "Enabled",
+          "only_off": "Switch off only"
+        }
+      },
+      "motion_group": {
+        "name": "Luminaire group",
+        "state": {
+          "none": "None"
+        }
+      },
+      "motion_led": {
+        "name": "Indicator LED",
+        "state": {
+          "auto": "Auto",
+          "off": "Always off",
+          "on": "Always on"
+        }
+      }
+    },
+    "number": {
+      "relay_run_time": {
+        "name": "Run time"
+      },
+      "relay_safe_delay": {
+        "name": "Safe delay"
+      },
+      "motion_presence_level": {
+        "name": "Presence level"
+      },
+      "motion_absence_level": {
+        "name": "Absence level"
+      },
+      "motion_presence_time": {
+        "name": "Presence time"
+      },
+      "motion_absence_time": {
+        "name": "Absence time"
+      },
+      "motion_dead_time": {
+        "name": "Manual dead time"
+      },
+      "motion_sensitivity": {
+        "name": "Sensitivity"
+      }
+    }
+  }
+}

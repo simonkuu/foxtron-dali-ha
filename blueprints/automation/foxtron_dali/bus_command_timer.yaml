@@ -1,0 +1,89 @@
+blueprint:
+  name: DALI command countdown
+  description: >
+    When a DALI command (from anyone: wall button, FOXsoft, HA, forwarding) reaches an address,
+    start a timer; when it runs out, send a command to that address. Another command cancels it.
+    Default: blinds stop (Off) 39 s after Up or Down, as FOXsoft countdown scenes do.
+    The timer helper should have "restore" on, so a countdown survives an HA restart.
+  domain: automation
+  input:
+    bus:
+      name: Bus
+      default: b0
+      selector: {text: {}}
+    target:
+      name: Address
+      description: A0-A63 or G0-G15
+      selector: {text: {}}
+    start_commands:
+      name: Commands that start the countdown
+      default: [Up, Down]
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options: [Up, Down, DAPC, RecallMaxLevel, RecallMinLevel, GoToScene, OnAndStepUp, GoToLastActiveLevel]
+    cancel_commands:
+      name: Commands that cancel it
+      default: ["Off"]
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options: ["Off", StepDownAndOff, DAPC]
+    timer:
+      name: Timer helper
+      selector: {entity: {domain: timer}}
+    duration:
+      name: Countdown
+      default: 39
+      selector: {number: {min: 1, max: 86400, unit_of_measurement: s}}
+    end_command:
+      name: Command when it runs out
+      default: "off"
+      selector:
+        select:
+          options: ["off", recall_max_level, recall_min_level, go_to_last_active_level, up, down]
+mode: queued
+variables:
+  start_commands: !input start_commands
+  cancel_commands: !input cancel_commands
+triggers:
+  - trigger: event
+    event_type: foxtron_dali_command
+    event_data:
+      bus: !input bus
+      target: !input target
+    id: command
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: !input timer
+    id: finished
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: command
+          - "{{ trigger.event.data.command in start_commands }}"
+        sequence:
+          - action: timer.start
+            target: {entity_id: !input timer}
+            data:
+              duration: !input duration
+      - conditions:
+          - condition: trigger
+            id: command
+          - "{{ trigger.event.data.command in cancel_commands }}"
+        sequence:
+          - action: timer.cancel
+            target: {entity_id: !input timer}
+      - conditions:
+          - condition: trigger
+            id: finished
+        sequence:
+          - action: foxtron_dali.gear_command
+            data:
+              bus: !input bus
+              target: !input target
+              command: !input end_command

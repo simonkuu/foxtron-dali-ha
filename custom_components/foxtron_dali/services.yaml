@@ -1,0 +1,536 @@
+recall_scene:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    target:
+      required: true
+      example: G2
+      selector:
+        text:
+    scene:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 15
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+send_command:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    frame:
+      required: true
+      example: "0x07A0"
+      selector:
+        text:
+    bits:
+      default: 16
+      selector:
+        select:
+          options: ["16", "24"]
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+preset_colour:
+  target:
+    entity:
+      integration: foxtron_dali
+      domain: light
+  fields:
+    rgbw_color:
+      example: "[255, 80, 0, 0]"
+      selector:
+        object:
+    rgb_color:
+      example: "[255, 80, 0]"
+      selector:
+        color_rgb:
+    color_temp_kelvin:
+      selector:
+        color_temp:
+          unit: kelvin
+          min: 2000
+          max: 6500
+rescan:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+gear_command:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    target:
+      required: true
+      example: A48
+      selector:
+        text:
+    command:
+      required: true
+      selector:
+        select:
+          options:
+            - "off"
+            - up
+            - down
+            - step_up
+            - step_down
+            - recall_max_level
+            - recall_min_level
+            - step_down_and_off
+            - on_and_step_up
+            - go_to_last_active_level
+            - dapc
+    level:
+      selector:
+        number:
+          min: 0
+          max: 254
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+export_rules:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+import_rules:
+  fields:
+    rules:
+      required: true
+      selector:
+        text:
+          multiline: true
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+read_inputs:
+  fields:
+    bus:
+      example: b0
+      selector:
+        text:
+    device:
+      example: 28
+      selector:
+        number:
+          min: 0
+          max: 63
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+change_address:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    kind:
+      default: gear
+      selector:
+        select:
+          options:
+            - gear
+            - device
+          translation_key: kind
+    from:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 63
+    to:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 63
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+export_config:
+  fields:
+    bus:
+      example: b0
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+touch_find:
+  fields:
+    bus:
+      example: b1
+      selector:
+        text:
+    max_panel:
+      default: 15
+      selector:
+        number:
+          min: 0
+          max: 15
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+touch_read:
+  fields:
+    bus:
+      required: true
+      example: b1
+      selector:
+        text:
+    panel:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 15
+    save:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+touch_write:
+  fields:
+    bus:
+      required: true
+      example: b1
+      selector:
+        text:
+    panel:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 15
+    config:
+      required: true
+      selector:
+        object:
+    apply:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+commission:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    kind:
+      default: gear
+      selector:
+        select:
+          options:
+            - gear
+            - device
+          translation_key: kind
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+set_group:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    group:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 15
+    members:
+      required: true
+      example: "[1, 2]"
+      selector:
+        object:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+store_scene:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    scene:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 15
+    lights:
+      required: true
+      example: "[1, 2]"
+      selector:
+        object:
+    action:
+      default: store
+      selector:
+        select:
+          options:
+            - store
+            - remove
+          translation_key: scene_action
+    name:
+      example: Evening
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+set_button_preset:
+  fields:
+    bus:
+      required: true
+      example: b0
+      selector:
+        text:
+    device:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 63
+    instance:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 3
+    preset:
+      required: true
+      selector:
+        select:
+          options:
+            - none
+            - toggle
+            - dim
+            - dim_up
+            - dim_down
+            - "on"
+            - "off"
+            - scene
+          translation_key: dali4sw_preset
+    target:
+      example: G3
+      selector:
+        text:
+    scene:
+      selector:
+        number:
+          min: 0
+          max: 15
+    report_events:
+      default: true
+      selector:
+        boolean:
+    confirm_overwrite:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+set_motion:
+  fields:
+    bus:
+      required: true
+      example: b1
+      selector:
+        text:
+    device:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 63
+    instance:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 31
+    mode:
+      selector:
+        select:
+          options:
+            - disabled
+            - enabled
+            - only_off
+          translation_key: motion_mode
+    luminaire_group:
+      example: G3
+      selector:
+        text:
+    presence_level:
+      selector:
+        number:
+          min: 0
+          max: 254
+    absence_level:
+      selector:
+        number:
+          min: 0
+          max: 254
+    presence_time:
+      selector:
+        number:
+          min: 5
+          max: 3600
+    absence_mode:
+      selector:
+        select:
+          options:
+            - timed
+            - absence_off
+            - never_off
+          translation_key: absence_mode
+    absence_time:
+      selector:
+        number:
+          min: 5
+          max: 3600
+    dead_time:
+      selector:
+        number:
+          min: 0
+          max: 64800
+    dead_time_infinite:
+      selector:
+        boolean:
+    sensitivity:
+      selector:
+        number:
+          min: 0
+          max: 100
+    led:
+      selector:
+        select:
+          options:
+            - auto
+            - "off"
+            - "on"
+          translation_key: motion_led
+    report_events:
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+add_touch_entity:
+  fields:
+    bus:
+      required: true
+      example: b1
+      selector:
+        text:
+    panel:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 15
+    screen:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 3
+    entity_id:
+      required: true
+      selector:
+        entity:
+    kind:
+      default: auto
+      selector:
+        select:
+          options:
+            - auto
+            - toggle
+            - slider
+            - button
+          translation_key: touch_entity_kind
+    name:
+      selector:
+        text:
+    address:
+      selector:
+        number:
+          min: 0
+          max: 63
+    icon:
+      default: 255
+      selector:
+        number:
+          min: 0
+          max: 255
+    min_value:
+      selector:
+        number:
+          step: any
+    max_value:
+      selector:
+        number:
+          step: any
+    apply:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali
+remove_touch_binding:
+  fields:
+    binding_id:
+      required: true
+      example: b1_DT0_A63
+      selector:
+        text:
+    remove_from_panel:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: foxtron_dali

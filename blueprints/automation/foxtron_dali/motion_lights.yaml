@@ -1,0 +1,60 @@
+blueprint:
+  name: DALI motion lights (day / night)
+  description: >
+    Occupancy turns lights on (any bus, any light entity) with a day or a night brightness, and
+    off a while after the last sensor reports vacant.
+  domain: automation
+  input:
+    sensors:
+      name: Occupancy sensors
+      selector: {entity: {domain: binary_sensor, multiple: true}}
+    lights:
+      name: Lights
+      selector: {target: {entity: {domain: light}}}
+    day_brightness:
+      name: Day brightness
+      default: 80
+      selector: {number: {min: 1, max: 100, unit_of_measurement: "%"}}
+    night_brightness:
+      name: Night brightness
+      default: 10
+      selector: {number: {min: 1, max: 100, unit_of_measurement: "%"}}
+    night_start:
+      name: Night from
+      default: "22:00:00"
+      selector: {time: {}}
+    night_end:
+      name: Night until
+      default: "06:30:00"
+      selector: {time: {}}
+    off_delay:
+      name: Off after vacant for
+      default: 60
+      selector: {number: {min: 0, max: 3600, unit_of_measurement: s}}
+mode: restart
+variables:
+  sensors: !input sensors
+triggers:
+  - trigger: state
+    entity_id: !input sensors
+    to: "on"
+actions:
+  - if:
+      - condition: time
+        after: !input night_start
+        before: !input night_end
+    then:
+      - action: light.turn_on
+        target: !input lights
+        data:
+          brightness_pct: !input night_brightness
+    else:
+      - action: light.turn_on
+        target: !input lights
+        data:
+          brightness_pct: !input day_brightness
+  - wait_template: "{{ sensors | select('is_state', 'on') | list | count == 0 }}"
+  - delay:
+      seconds: !input off_delay
+  - action: light.turn_off
+    target: !input lights

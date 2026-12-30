@@ -1,0 +1,1065 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Foxtron DALI",
+        "description": "Jak je převodník připojený?",
+        "menu_options": {
+          "network": "Síť (DALI2net, DALInet)",
+          "serial": "USB nebo sériový port (DALIusb, DALI232)"
+        }
+      },
+      "network": {
+        "title": "Foxtron DALI",
+        "description": "Tyto převodníky odpověděly v místní síti. Vyberte jeden, nebo zadejte adresu ručně. Převodník, který už je nastavený, ale odpověděl z nové adresy, je uvedený s názvem své položky; jeho výběrem se nová adresa uloží.",
+        "data": {
+          "converter": "Převodník"
+        }
+      },
+      "manual": {
+        "title": "Foxtron DALI",
+        "description": "Adresa převodníku a jeden TCP port pro každou sběrnici (DALI2net: 23 a 24; 0 = nepoužito). S doplňkem foxdali gateway zadejte 127.0.0.1. Přímé připojení k převodníku odpojí jiného klienta, například FOXsoft. Nastavení jednou prohledá sběrnice, což trvá asi minutu.",
+        "data": {
+          "host": "Adresa",
+          "b0_port": "Port sběrnice b0 (0 = žádná)",
+          "b1_port": "Port sběrnice b1 (0 = žádná)",
+          "scan_devices": "Prohledat ovládací zařízení (tlačítka, senzory)"
+        }
+      },
+      "serial": {
+        "title": "Foxtron DALI",
+        "description": "Sériový port převodníku DALIusb nebo DALI232 (19200 Bd, 8E1). DALI232 se napájí z vývodu DTR adaptéru. Jedna sběrnice; nastavení ji jednou prohledá, což trvá asi minutu.",
+        "data": {
+          "device": "Sériový port",
+          "scan_devices": "Prohledat ovládací zařízení (tlačítka, senzory)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "K portu sběrnice se nepodařilo připojit.",
+      "no_buses": "Zadejte alespoň jeden port sběrnice.",
+      "no_converter": "Na tomto portu neodpověděl žádný převodník Foxtron."
+    },
+    "abort": {
+      "already_configured": "Tento převodník je už nastavený.",
+      "host_updated": "Nová adresa převodníku je uložená v jeho stávající položce.",
+      "gateway_in_use": "Tato instalace používá bránu foxdali. Další převodník přidejte z nabídky (Přidat integraci), aby se k převodníku za bránou nic nepřipojovalo přímo.",
+      "not_foxtron": "Toto zařízení není převodník Foxtron."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "commission": "Nová zařízení (adresace)",
+          "groups": "Skupiny",
+          "scenes": "Scény",
+          "buttons_sensors": "Tlačítka a senzory",
+          "touch": "Panely DALItouch",
+          "settings": "Nastavení",
+          "forwarding": "Pravidla přeposílání",
+          "blinds": "Žaluzie"
+        }
+      },
+      "settings": {
+        "data": {
+          "sweep_period": "Znovu načíst každé světlo během (sekundy)"
+        }
+      },
+      "forwarding": {
+        "title": "Přeposílání",
+        "description": "Příkazy zachycené na zdrojové sběrnici se zopakují na cílové sběrnici (forwrules z FOXsoftu). Před zapnutím vypněte přeposílání ve FOXsoftu, jinak se každý příkaz přepošle dvakrát. {error}",
+        "data": {
+          "forwarding_enabled": "Přeposílání zapnuto",
+          "rules": "Pravidla (YAML)"
+        }
+      },
+      "blinds": {
+        "title": "Žaluzie",
+        "description": "Relé motorů žaluzií jako rolety s polohou dopočítanou z doby chodu. Jedna položka na žaluzii: name, bus, address (krátká adresa relé), up_time a down_time (sekundy celého chodu). {error}",
+        "data": {
+          "blinds": "Žaluzie (YAML)"
+        }
+      },
+      "commission": {
+        "title": "Nová zařízení",
+        "description": "Vyhledá na sběrnici jednotky bez krátké adresy a každé přidělí volnou adresu. Jednotek, které adresu mají, se nedotkne. Předřadníky: svítidla a relé. Ovladače: tlačítka a čidla; jejich hledání používá 24bitové rámce, které firmware některých stmívačů čte chybně (světla se sama rozsvítí), proto je hledejte jen tehdy, když jsou nové.",
+        "data": {
+          "bus": "Sběrnice",
+          "kind": "Hledat"
+        }
+      },
+      "commission_done": {
+        "title": "Hledání skončilo",
+        "description": "Nové adresy: {found}\nNeověřené: {unverified}\nNalezené, ale bez volné adresy: {left}\n\nPo potvrzení se integrace znovu načte s novými zařízeními. Pak každé zařízení identifikujte (tlačítko Identifikovat), pojmenujte ho a na jeho stránce nastavte oblast."
+      },
+      "groups": {
+        "title": "Skupiny",
+        "description": "Vyberte sběrnici.",
+        "data": {
+          "bus": "Sběrnice"
+        }
+      },
+      "group_pick": {
+        "title": "Skupiny na {bus}",
+        "description": "Vyberte skupinu, kterou chcete změnit. V závorce jsou její členové.",
+        "data": {
+          "group": "Skupina"
+        }
+      },
+      "group_members": {
+        "title": "Skupina G{group} na {bus}",
+        "description": "Svítidla a relé ve skupině. Skupina se zapíše do každé jednotky, takže tlačítka a čidla, která posílají příkazy skupině, na ně dosáhnou i bez Home Assistantu. Nejdřív ověřte, že skupinu nepoužívá nic jiného. {error}",
+        "data": {
+          "members": "Členové"
+        }
+      },
+      "scenes": {
+        "title": "Scény",
+        "description": "Vyberte sběrnici.",
+        "data": {
+          "bus": "Sběrnice"
+        }
+      },
+      "scene_pick": {
+        "title": "Scény na {bus}",
+        "description": "Vyberte scénu (0–15). U scény je její jméno a počet svítidel.",
+        "data": {
+          "scene": "Scéna"
+        }
+      },
+      "scene_edit": {
+        "title": "Scéna {scene} na {bus}",
+        "description": "Uložit: nejdřív v Home Assistantu nastavte vybraná svítidla tak, jak má scéna vypadat; každé vybrané svítidlo pak uloží svou aktuální úroveň (a barvu) jako scénu {scene}. Odebrat: vybraná svítidla ze scény vypadnou. Svítidla, která nevyberete, zůstanou beze změny. Se jménem dostane scéna entitu scény v Home Assistantu. {error}",
+        "data": {
+          "lights": "Svítidla",
+          "action": "Akce",
+          "name": "Jméno (nepovinné)"
+        }
+      },
+      "buttons_sensors": {
+        "title": "Tlačítka a senzory",
+        "description": "Vyberte sběrnici.",
+        "data": {
+          "bus": "Sběrnice"
+        }
+      },
+      "device_pick": {
+        "title": "Tlačítka a senzory na {bus}",
+        "description": "Vyberte tlačítkovou jednotku (DALI4sw) nebo pohybový senzor (DALImiw / DALImiwe).",
+        "data": {
+          "device": "Zařízení"
+        }
+      },
+      "button_input": {
+        "title": "{device} na {bus}",
+        "description": "Vyberte vstup. Po potvrzení se načte aktuální nastavení živě ze sběrnice (asi 7 s). {error}",
+        "data": {
+          "instance": "Vstup"
+        }
+      },
+      "button_edit": {
+        "title": "{device} IN{input} na {bus}",
+        "description": "Aktuálně ({custom_note}): {current}\n\nPředvolby používají fade 0 (světla si nechají svůj vlastní fade). Zapnuté hlášení stisků umožní vidět stisky i v Home Assistantu.",
+        "data": {
+          "preset": "Lokální chování",
+          "target": "Cíl (světlo, skupina nebo broadcast)",
+          "scene": "Scéna (0–15, pro Vyvolat scénu)",
+          "report_events": "Hlásit stisky do Home Assistantu"
+        }
+      },
+      "button_confirm": {
+        "title": "Zapsat {device} IN{input}",
+        "description": "{warning}\n\nNové lokální chování:\n{preview}\n\nHlásit stisky do Home Assistantu: {report}\n{error}",
+        "data": {
+          "confirm_overwrite": "Přepsat vlastní nastavení na tomto vstupu"
+        }
+      },
+      "motion_edit": {
+        "title": "{device} na {bus}",
+        "description": "Lokální řízení pohybem DALI2+ uložené v paměti senzoru (funguje i bez Home Assistantu). Reakce na scény a časy stmívání zůstanou beze změny. {error}",
+        "data": {
+          "mode": "Řízení pohybem",
+          "luminaire_group": "Skupina svítidel",
+          "presence_level": "Úroveň při přítomnosti (0–254)",
+          "absence_level": "Úroveň při nepřítomnosti (0–254)",
+          "presence_time": "Doba přítomnosti (5–3600 s)",
+          "absence_mode": "Chování po nepřítomnosti",
+          "absence_time": "Doba nepřítomnosti (5–3600 s, při časovaném režimu)",
+          "dead_time": "Pauza po ručním vypnutí (s)",
+          "dead_time_infinite": "Nekonečná pauza (zůstane vypnuto do dalšího ručního zásahu / scény)",
+          "sensitivity": "Citlivost radaru (%)",
+          "led": "Indikační LED",
+          "report_events": "Hlásit pohyb do Home Assistantu"
+        }
+      },
+      "touch": {
+        "title": "Panely DALItouch",
+        "description": "Najděte panely na sběrnici, upravte obrazovky a prvky nebo přidejte prvek ovládaný libovolnou entitou Home Assistantu.",
+        "menu_options": {
+          "touch_find": "Najít panely DALItouch",
+          "touch_edit": "Upravit obrazovky a prvky",
+          "touch_entity": "Přidat prvek pro entitu Home Assistantu",
+          "touch_bindings": "Odebrat prvek pro entitu Home Assistantu"
+        }
+      },
+      "touch_find": {
+        "title": "Najít panely DALItouch",
+        "description": "Vyberte sběrnici, na které se prohledají adresy panelů 0–15.",
+        "data": {
+          "bus": "Sběrnice"
+        }
+      },
+      "touch_find_done": {
+        "title": "Hledání panelů skončilo",
+        "description": "Odpovídající panely: {found}\n\nPotvrzením zavřete; nově nalezené panely se po znovunačtení objeví jako zařízení."
+      },
+      "touch_edit": {
+        "title": "Upravit panel DALItouch",
+        "description": "Vyberte panel, který se před úpravou načte živě (asi 20 s; tlačítka na sběrnici jsou během čtení ztišená). {error}",
+        "data": {
+          "bus": "Sběrnice",
+          "panel": "Adresa panelu (0–15)"
+        }
+      },
+      "touch_screens": {
+        "title": "{name} ({bus} DT{panel})",
+        "description": "Čekající změny: {changes}. Vyberte obrazovku k úpravě, přidejte novou (max. 4) nebo změny zapište do panelu.",
+        "data": {
+          "screen": "Obrazovka nebo akce"
+        }
+      },
+      "touch_screen_edit": {
+        "title": "Obrazovka {screen}",
+        "description": "Prvky: {controls}\n{error}",
+        "data": {
+          "name": "Název obrazovky",
+          "columns": "Sloupce (1–4)",
+          "icon": "Ikona obrazovky (0–255)",
+          "action": "Další krok"
+        }
+      },
+      "touch_control_pick": {
+        "title": "Prvky na {screen}",
+        "description": "Vyberte prvek k úpravě nebo smazání.",
+        "data": {
+          "control": "Prvek"
+        }
+      },
+      "touch_control_edit": {
+        "title": "Prvek na {screen}",
+        "description": "Formát cíle: A0–A63, G0–G15 nebo BC. Pozice a velikost 0 = automatické rozložení. {error}",
+        "data": {
+          "name": "Popisek (max. 27 bajtů v UTF-8)",
+          "function": "Funkce",
+          "target": "Cíl",
+          "scene": "Scéna (0–15)",
+          "value": "Hodnota (0–254)",
+          "fade": "Čas stmívání",
+          "row": "Řádek (0 = auto)",
+          "col": "Sloupec (0 = auto)",
+          "rows": "Výška v řádcích (0 = auto)",
+          "cols": "Šířka ve sloupcích (0 = auto)",
+          "icon": "Ikona (255 = žádná)",
+          "delete": "Smazat tento prvek"
+        }
+      },
+      "touch_confirm": {
+        "title": "Zapsat DALItouch {bus} DT{panel}",
+        "description": "Nejdřív se uloží záloha aktuální konfigurace panelu do /config/foxtron_dali/, pak se zapíší všechny bloky a ověří zpětným čtením.\n\nZměny:\n{changes}\n{error}"
+      },
+      "touch_entity": {
+        "title": "Přidat prvek pro entitu Home Assistantu",
+        "description": "Vyberte panel DALItouch, který se před přidáním prvku načte živě. {error}",
+        "data": {
+          "bus": "Sběrnice",
+          "panel": "Adresa panelu (0–15)"
+        }
+      },
+      "touch_entity_config": {
+        "title": "Prvek pro entitu HA ({bus} DT{panel})",
+        "description": "Prvek posílá příkazy na prázdnou krátkou adresu DALI na {bus}; integrace sama ovládá vybranou entitu a posílá její stav zpět na panel po DALI křivce. {error}",
+        "data": {
+          "screen": "Obrazovka",
+          "entity_id": "Entita Home Assistantu",
+          "kind": "Typ prvku",
+          "name": "Popisek na panelu (nepovinný, výchozí je jméno entity)",
+          "address": "Volná virtuální adresa DALI (0–63)",
+          "icon": "Ikona (255 = žádná)",
+          "min_value": "Minimální hodnota (nepovinné, pro rozsah posuvníku)",
+          "max_value": "Maximální hodnota (nepovinné, pro rozsah posuvníku)"
+        }
+      },
+      "touch_entity_confirm": {
+        "title": "Potvrdit prvek pro entitu HA",
+        "description": "Panel: {bus} DT{panel}, obrazovka {screen}\nPopisek: {name}\nTyp: {kind} přes {address}\nEntita: {entity_id}\n\nPotvrzením se panel zazálohuje, zapíše se nový prvek a aktivuje obousměrná synchronizace.\n{error}"
+      },
+      "touch_bindings": {
+        "title": "Odebrat prvek pro entitu HA",
+        "description": "Vyberte vazbu k odebrání. Prvek můžete rovnou smazat i ze samotného panelu. {error}",
+        "data": {
+          "binding": "Vazba",
+          "remove_from_panel": "Smazat prvek také z panelu DALItouch"
+        }
+      }
+    },
+    "error": {
+      "invalid_rules": "Neplatná pravidla.",
+      "invalid_blinds": "Neplatný seznam žaluzií.",
+      "write_failed": "Zápis do zařízení se nepovedl.",
+      "read_failed": "Čtení ze zařízení se nepovedlo.",
+      "not_dali4sw": "Tento vstup nemá paměťovou banku Foxtron DALI4sw.",
+      "target_required": "Vyberte cíl pro tuto předvolbu.",
+      "confirm_required": "Nejdřív potvrďte přepsání vlastního nastavení.",
+      "name_too_long": "Název je delší než 27 bajtů v UTF-8.",
+      "invalid_target": "Použijte A0–A63, G0–G15 nebo BC.",
+      "address_in_use": "Tuto krátkou adresu už používá skutečné světlo nebo relé."
+    },
+    "progress": {
+      "commission": "Hledám na sběrnici a přiděluji adresy. Trvá to asi 10 sekund na každou nalezenou jednotku.",
+      "touch_find": "Prohledávám panely DALItouch (0–15) a načítám ty, které odpoví…"
+    },
+    "abort": {
+      "commission_failed": "Hledání se zastavilo: {error}",
+      "no_control_devices": "Na této sběrnici nebyla nalezena žádná tlačítka ani pohybové senzory.",
+      "read_failed": "Čtení selhalo: {error}",
+      "not_motion_sensor": "Toto zařízení nemá paměťovou banku řízení pohybem Foxtron.",
+      "touch_failed": "Operace s DALItouch selhala: {error}",
+      "touch_screens_full": "Všechny obrazovky na tomto panelu už mají maximum 8 prvků.",
+      "no_free_address": "Na této sběrnici nezbyla žádná volná krátká adresa DALI.",
+      "no_touch_bindings": "Nejsou nastaveny žádné prvky pro entity Home Assistantu."
+    }
+  },
+  "services": {
+    "recall_scene": {
+      "name": "Vyvolat scénu DALI",
+      "description": "Pošle GO TO SCENE světlu, skupině nebo všem (broadcast).",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, např. b0."
+        },
+        "target": {
+          "name": "Cíl",
+          "description": "A0-A63, G0-G15 nebo broadcast."
+        },
+        "scene": {
+          "name": "Scéna",
+          "description": "Číslo scény 0-15."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Poslat rámec DALI",
+      "description": "Pošle surový dopředný rámec; dotazy vrátí odpověď.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, např. b0."
+        },
+        "frame": {
+          "name": "Rámec",
+          "description": "Hodnota rámce, např. 0x07A0 (A3 QUERY ACTUAL LEVEL)."
+        },
+        "bits": {
+          "name": "Bity",
+          "description": "16 pro předřadníky (control gear), 24 pro ovládací zařízení (control devices)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "preset_colour": {
+      "name": "Přednastavit barvu",
+      "description": "Nastaví barvu barevného světla, aniž by ho zapnula nebo změnila jeho úroveň. Vypnuté světlo použije barvu při příštím zapnutí.",
+      "fields": {
+        "rgbw_color": {
+          "name": "Barva RGBW",
+          "description": "Červená, zelená, modrá, bílá (0-255)."
+        },
+        "rgb_color": {
+          "name": "Barva RGB",
+          "description": "Červená, zelená, modrá (0-255)."
+        },
+        "color_temp_kelvin": {
+          "name": "Teplota barvy",
+          "description": "V kelvinech."
+        }
+      }
+    },
+    "rescan": {
+      "name": "Znovu prohledat sběrnice",
+      "description": "Znovu prohledá sběrnice a znovu načte entity.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "gear_command": {
+      "name": "Poslat příkaz DALI",
+      "description": "Pošle standardní příkaz světlu, skupině nebo všem (broadcast).",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, např. b0."
+        },
+        "target": {
+          "name": "Cíl",
+          "description": "A0-A63, G0-G15 nebo broadcast."
+        },
+        "command": {
+          "name": "Příkaz",
+          "description": "off, up, down, step_up, step_down, recall_max_level, recall_min_level, step_down_and_off, on_and_step_up, go_to_last_active_level nebo dapc."
+        },
+        "level": {
+          "name": "Úroveň",
+          "description": "Úroveň (arc level) pro dapc (0-254)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "export_rules": {
+      "name": "Exportovat pravidla přeposílání",
+      "description": "Vrátí pravidla přeposílání jako YAML.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "import_rules": {
+      "name": "Importovat pravidla přeposílání",
+      "description": "Nahradí pravidla přeposílání pravidly v YAML (ve formátu exportu).",
+      "fields": {
+        "rules": {
+          "name": "Pravidla",
+          "description": "Text v YAML."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "read_inputs": {
+      "name": "Načíst nastavení tlačítek",
+      "description": "Načte, co každý tlačítkový vstup dělá sám (paměťové banky DALI4sw) a které události hlásí. Trvá 7-10 sekund na vstup.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Jen tato sběrnice, např. b0."
+        },
+        "device": {
+          "name": "Zařízení",
+          "description": "Jen toto ovládací zařízení (krátká adresa)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "change_address": {
+      "name": "Změnit krátkou adresu",
+      "description": "Přesune jednu jednotku na jinou krátkou adresu; nová adresa musí být volná. Entity a zařízení v Home Assistantu ji následují a integrace se znovu načte. Tlačítka, čidla a panely, které posílají na starou adresu, je nutné změnit zvlášť.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Například b0."
+        },
+        "kind": {
+          "name": "Druh",
+          "description": "Předřadník nebo ovladač."
+        },
+        "from": {
+          "name": "Z",
+          "description": "Současná krátká adresa."
+        },
+        "to": {
+          "name": "Na",
+          "description": "Nová krátká adresa; musí být volná."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "export_config": {
+      "name": "Export konfigurace",
+      "description": "Zapíše zálohu každé sběrnice (nebo jedné) do /config/foxtron_dali/: nastavení, skupiny, scény, paměťové banky, DALItouch. Jen čte. Každé paměťové místo je jeden dotaz (přes síťovou bránu asi 0,1 s), takže jedna tlačítková jednotka trvá 1–2 minuty a sběrnice s deseti půl hodiny.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Jen tato sběrnice, například b0."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "touch_find": {
+      "name": "Najít panely DALItouch",
+      "description": "Prohledá sběrnici (nebo všechny sběrnice) na panely DALItouch (adresy 0–15) a načte odpovídající panely.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Jen tato sběrnice, například b1."
+        },
+        "max_panel": {
+          "name": "Nejvyšší adresa panelu",
+          "description": "Prohledá adresy 0 až po toto číslo (výchozí 15)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "touch_read": {
+      "name": "Načíst panel DALItouch",
+      "description": "Načte obrazovky a prvky panelu DALItouch živě ze sběrnice (asi 20 s; tlačítka jsou během čtení ztišená).",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Adresa panelu 0–15 (výchozí 0)."
+        },
+        "save": {
+          "name": "Uložit JSON do /config/foxtron_dali/",
+          "description": "Zapíše konfiguraci také do souboru JSON s časovou značkou."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "touch_write": {
+      "name": "Zapsat panel DALItouch",
+      "description": "Zkušební běh (výchozí) nebo zápis konfigurace DALItouch. Vždy nejdřív uloží zálohu aktuální konfigurace do /config/foxtron_dali/ a vrátí rozdíly.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Adresa panelu 0–15 (výchozí 0)."
+        },
+        "config": {
+          "name": "Konfigurace",
+          "description": "Upravený slovník konfigurace z touch_read."
+        },
+        "apply": {
+          "name": "Použít (zapsat do panelu)",
+          "description": "Nechte vypnuté pro zkušební běh (jen záloha a rozdíly); zapněte pro zápis a ověření."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "commission": {
+      "name": "Adresovat nová zařízení",
+      "description": "Vyhledá na sběrnici neadresované jednotky a přidělí každé volnou krátkou adresu. Adresovaných jednotek se nedotkne.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b0."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "Předřadníky (svítidla/relé) nebo ovladače (tlačítka/senzory; používá 24bitové rámce)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "set_group": {
+      "name": "Nastavit členy skupiny DALI",
+      "description": "Zapíše přesné členství ve skupině DALI 0–15 do každého dotčeného svítidla nebo relé.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b0."
+        },
+        "group": {
+          "name": "Skupina",
+          "description": "Číslo skupiny 0–15."
+        },
+        "members": {
+          "name": "Členové",
+          "description": "Seznam krátkých adres (0–63)."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "store_scene": {
+      "name": "Uložit nebo odebrat scénu DALI",
+      "description": "Uloží aktuální jas a barvu vybraných svítidel jako scénu DALI 0–15, nebo je ze scény odebere.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b0."
+        },
+        "scene": {
+          "name": "Scéna",
+          "description": "Číslo scény 0–15."
+        },
+        "lights": {
+          "name": "Svítidla",
+          "description": "Seznam krátkých adres (0–63)."
+        },
+        "action": {
+          "name": "Akce",
+          "description": "Uložit aktuální stav nebo odebrat ze scény."
+        },
+        "name": {
+          "name": "Jméno",
+          "description": "Nepovinný název entity scény v HA."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "set_button_preset": {
+      "name": "Nastavit předvolbu tlačítka DALI4sw",
+      "description": "Zapíše lokální předvolbu (fade 0) a hlášení stisků na vstup DALI4sw. Vlastní nastavení nepřepíše bez confirm_overwrite=true.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b0."
+        },
+        "device": {
+          "name": "Zařízení",
+          "description": "Krátká adresa ovladače 0–63."
+        },
+        "instance": {
+          "name": "Vstup",
+          "description": "Číslo vstupu 0–3."
+        },
+        "preset": {
+          "name": "Předvolba",
+          "description": "none, toggle, dim, dim_up, dim_down, on, off nebo scene."
+        },
+        "target": {
+          "name": "Cíl",
+          "description": "A0–A63, G0–G15 nebo broadcast."
+        },
+        "scene": {
+          "name": "Scéna",
+          "description": "Číslo scény 0–15 (pro předvolbu scene)."
+        },
+        "report_events": {
+          "name": "Hlásit stisky do HA",
+          "description": "Zapnout hlášení stisků do Home Assistantu."
+        },
+        "confirm_overwrite": {
+          "name": "Potvrdit přepsání",
+          "description": "Vyžadováno při přepsání vlastního nastavení."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "set_motion": {
+      "name": "Nastavit řízení pohybem DALImiw",
+      "description": "Upraví lokální nastavení DALI2+ řízení pohybem na senzoru DALImiw nebo DALImiwe. Mění jen zadaná pole.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b1."
+        },
+        "device": {
+          "name": "Zařízení",
+          "description": "Krátká adresa senzoru 0–63."
+        },
+        "instance": {
+          "name": "Instance",
+          "description": "Číslo instance přítomnosti (výchozí 0)."
+        },
+        "mode": {
+          "name": "Řízení pohybem",
+          "description": "disabled, enabled nebo only_off."
+        },
+        "luminaire_group": {
+          "name": "Skupina svítidel",
+          "description": "none nebo G0–G15."
+        },
+        "presence_level": {
+          "name": "Úroveň přítomnosti",
+          "description": "Úroveň DALI 0–254."
+        },
+        "absence_level": {
+          "name": "Úroveň nepřítomnosti",
+          "description": "Úroveň DALI 0–254."
+        },
+        "presence_time": {
+          "name": "Doba přítomnosti",
+          "description": "Sekundy (5–3600)."
+        },
+        "absence_mode": {
+          "name": "Chování nepřítomnosti",
+          "description": "timed, absence_off nebo never_off."
+        },
+        "absence_time": {
+          "name": "Doba nepřítomnosti",
+          "description": "Sekundy (5–3600) v časovaném režimu."
+        },
+        "dead_time": {
+          "name": "Pauza po ručním vypnutí",
+          "description": "Sekundy (0–64800)."
+        },
+        "dead_time_infinite": {
+          "name": "Nekonečná pauza",
+          "description": "Nastaví pauzu po ručním vypnutí na nekonečnou."
+        },
+        "sensitivity": {
+          "name": "Citlivost",
+          "description": "Citlivost radaru 0–100 % (jen DALImiw)."
+        },
+        "led": {
+          "name": "Indikační LED",
+          "description": "auto, off nebo on."
+        },
+        "report_events": {
+          "name": "Hlásit pohyb do HA",
+          "description": "Zapnout nebo vypnout hlášení událostí pohybu."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "add_touch_entity": {
+      "name": "Přidat prvek DALItouch pro entitu HA",
+      "description": "Zkušební běh (výchozí) nebo přidání prvku na DALItouch navázaného na libovolnou entitu HA přes volnou virtuální adresu.",
+      "fields": {
+        "bus": {
+          "name": "Sběrnice",
+          "description": "Název sběrnice, například b1."
+        },
+        "panel": {
+          "name": "Panel",
+          "description": "Adresa panelu 0–15 (výchozí 0)."
+        },
+        "screen": {
+          "name": "Obrazovka",
+          "description": "Index obrazovky od 0 (0–3)."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita Home Assistantu k ovládání."
+        },
+        "kind": {
+          "name": "Typ prvku",
+          "description": "auto, toggle, slider nebo button."
+        },
+        "name": {
+          "name": "Popisek",
+          "description": "Popisek na panelu (nepovinný, výchozí je jméno entity)."
+        },
+        "address": {
+          "name": "Virtuální adresa",
+          "description": "Volná krátká adresa DALI 0–63 (vybere se automaticky)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Index ikony panelu 0–255 (255 = žádná)."
+        },
+        "min_value": {
+          "name": "Minimální hodnota",
+          "description": "Nepovinné minimum posuvníku."
+        },
+        "max_value": {
+          "name": "Maximální hodnota",
+          "description": "Nepovinné maximum posuvníku."
+        },
+        "apply": {
+          "name": "Použít (zapsat do panelu)",
+          "description": "Vypnuto = zkušební běh; zapnuto = zapíše panel a aktivuje synchronizaci."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    },
+    "remove_touch_binding": {
+      "name": "Odebrat prvek DALItouch pro entitu HA",
+      "description": "Odebere aktivní vazbu DALItouch ↔ entita HA a volitelně smaže prvek z panelu.",
+      "fields": {
+        "binding_id": {
+          "name": "ID vazby",
+          "description": "Například b1_DT0_A63."
+        },
+        "remove_from_panel": {
+          "name": "Smazat z panelu",
+          "description": "Smaže také prvek ze samotného panelu DALItouch."
+        },
+        "config_entry_id": {
+          "name": "Položka konfigurace",
+          "description": "Potřeba jen při více položkách."
+        }
+      }
+    }
+  },
+  "selector": {
+    "converter": {
+      "options": {
+        "manual": "Zadat adresu"
+      }
+    },
+    "kind": {
+      "options": {
+        "gear": "Předřadníky (svítidla, relé)",
+        "device": "Ovladače (tlačítka, čidla)"
+      }
+    },
+    "scene_action": {
+      "options": {
+        "store": "Uložit aktuální stav",
+        "remove": "Odebrat ze scény"
+      }
+    },
+    "dali4sw_preset": {
+      "options": {
+        "none": "Bez lokální akce (jen HA / nepoužito)",
+        "toggle": "Přepínač zap/vyp (lighting based)",
+        "dim": "Stmívání jedním tlačítkem (lighting based)",
+        "dim_up": "Stmívání nahoru (krátce zap, dlouze zesílit)",
+        "dim_down": "Stmívání dolů (krátce vyp, dlouze zeslabit)",
+        "on": "Zapnout (max. úroveň)",
+        "off": "Vypnout",
+        "scene": "Vyvolat scénu"
+      }
+    },
+    "motion_mode": {
+      "options": {
+        "disabled": "Vypnuto (jen HA)",
+        "enabled": "Zapnuto (zapíná i vypíná)",
+        "only_off": "Zapnuto (jen vypíná)"
+      }
+    },
+    "absence_mode": {
+      "options": {
+        "timed": "Časovaná úroveň nepřítomnosti, pak vypnout",
+        "absence_off": "Vypnout hned po přítomnosti",
+        "never_off": "Zůstat na úrovni nepřítomnosti (nikdy nevypínat)"
+      }
+    },
+    "motion_led": {
+      "options": {
+        "auto": "Automaticky",
+        "off": "Vždy vypnuta",
+        "on": "Vždy zapnuta"
+      }
+    },
+    "touch_screen_action": {
+      "options": {
+        "add": "Přidat novou obrazovku",
+        "write": "Zkontrolovat změny a zapsat do panelu"
+      }
+    },
+    "touch_screen_next": {
+      "options": {
+        "back": "Uložit obrazovku a zpět na přehled",
+        "add_control": "Přidat prvek na tuto obrazovku",
+        "edit_control": "Upravit nebo smazat prvek",
+        "delete_screen": "Smazat tuto obrazovku",
+        "write": "Zkontrolovat změny a zapsat do panelu"
+      }
+    },
+    "touch_entity_kind": {
+      "options": {
+        "auto": "Automaticky (podle typu entity)",
+        "toggle": "Přepínač zap/vyp (se zpětnou vazbou)",
+        "slider": "Posuvník (se zpětnou vazbou)",
+        "button": "Tlačítko (spouštěč)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Pohyb"
+      },
+      "motion_instance": {
+        "name": "Pohyb {instance}"
+      },
+      "bus_power": {
+        "name": "Napájení sběrnice",
+        "state_attributes": {
+          "power_state": {
+            "name": "Stav napájení",
+            "state": {
+              "ok": "V pořádku",
+              "lost": "Bez napětí nebo zkrat",
+              "mains": "Síťové napětí na sběrnici",
+              "bad_supply": "Nevhodný zdroj sběrnice"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "read_inputs": {
+        "name": "Načíst nastavení vstupů"
+      },
+      "read_motion": {
+        "name": "Načíst řízení pohybem"
+      },
+      "touch_read": {
+        "name": "Načíst konfiguraci panelu"
+      },
+      "export_config": {
+        "name": "Export konfigurace"
+      }
+    },
+    "event": {
+      "input": {
+        "name": "IN{input}",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "short_press": "Krátký stisk",
+              "double_press": "Dvojitý stisk",
+              "long_press_start": "Začátek dlouhého stisku",
+              "long_press_repeat": "Dlouhý stisk trvá",
+              "long_press_stop": "Konec dlouhého stisku",
+              "button_pressed": "Stisknuto",
+              "button_released": "Uvolněno",
+              "button_stuck": "Zaseknuté",
+              "button_free": "Znovu volné"
+            }
+          }
+        }
+      }
+    },
+    "light": {
+      "group": {
+        "name": "G{group}"
+      }
+    },
+    "sensor": {
+      "value": {
+        "name": "Hodnota {instance}"
+      },
+      "input_function": {
+        "name": "Funkce IN{input}",
+        "state": {
+          "local": "Funguje samo",
+          "controller": "Potřebuje řídicí systém",
+          "unused": "Nedělá nic",
+          "other_device": "Není vstup DALI4sw"
+        }
+      },
+      "motion_config": {
+        "name": "Řízení pohybem",
+        "state": {
+          "enabled": "Zapnuto",
+          "only_off": "Jen vypíná",
+          "disabled": "Vypnuto",
+          "other_device": "Není čidlo Foxtron"
+        }
+      },
+      "touch_info": {
+        "name": "Prvky"
+      }
+    },
+    "switch": {
+      "forwarding": {
+        "name": "Přeposílání"
+      },
+      "event_reporting": {
+        "name": "IN{input} hlásí stisky"
+      }
+    },
+    "select": {
+      "relay_mode": {
+        "name": "Režim relé",
+        "state": {
+          "standard": "Standardní",
+          "blinds": "Žaluzie"
+        }
+      },
+      "motion_mode": {
+        "name": "Řízení pohybem",
+        "state": {
+          "disabled": "Vypnuto",
+          "enabled": "Zapnuto",
+          "only_off": "Jen vypíná"
+        }
+      },
+      "motion_group": {
+        "name": "Skupina svítidel",
+        "state": {
+          "none": "Žádná"
+        }
+      },
+      "motion_led": {
+        "name": "Indikační LED",
+        "state": {
+          "auto": "Automaticky",
+          "off": "Vždy vypnuta",
+          "on": "Vždy zapnuta"
+        }
+      }
+    },
+    "number": {
+      "relay_run_time": {
+        "name": "Doba jízdy"
+      },
+      "relay_safe_delay": {
+        "name": "Bezpečná pauza"
+      },
+      "motion_presence_level": {
+        "name": "Úroveň přítomnosti"
+      },
+      "motion_absence_level": {
+        "name": "Úroveň nepřítomnosti"
+      },
+      "motion_presence_time": {
+        "name": "Doba přítomnosti"
+      },
+      "motion_absence_time": {
+        "name": "Doba nepřítomnosti"
+      },
+      "motion_dead_time": {
+        "name": "Pauza po ručním vypnutí"
+      },
+      "motion_sensitivity": {
+        "name": "Citlivost"
+      }
+    }
+  }
+}
