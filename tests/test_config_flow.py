@@ -245,14 +245,27 @@ async def test_serial_converters_without_serial_number(hass: HomeAssistant, prob
 
 
 async def test_probe_serial_against_a_fake_converter() -> None:
+    # Fresh PTY per probe: on Linux, closing the slave fd sends EIO to the PTY master.
     fake = FakeBus()
-    path = fake.start_pty()
-    assert await _probe_serial(path) == WITH_SERIAL
+    try:
+        assert await _probe_serial(fake.start_pty()) == WITH_SERIAL
+    finally:
+        await fake.stop()
+
+    fake = FakeBus()
     fake.info[wire.ITEM_SERIAL] = fake.info[wire.ITEM_HARDWARE] = wire.NOT_AVAILABLE  # a DALIusb
-    assert await _probe_serial(path) == ConverterInfo(serial=None, firmware="4.5", hardware=None)
+    try:
+        assert await _probe_serial(fake.start_pty()) == ConverterInfo(serial=None, firmware="4.5", hardware=None)
+    finally:
+        await fake.stop()
+
+    fake = FakeBus()
     fake.info.clear()  # something that does not answer
-    assert await _probe_serial(path) is None
-    await fake.stop()
+    try:
+        assert await _probe_serial(fake.start_pty()) is None
+    finally:
+        await fake.stop()
+
     assert await _probe_serial("/dev/does-not-exist") is None
 
 
